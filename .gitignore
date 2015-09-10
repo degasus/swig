@@ -175,8 +175,9 @@ Examples/lua/embed3/swigluarun.h
 *.mex*
 # module directories
 [+]*/
-# matlab swig class
+# matlab common
 SwigRef.m
+SwigMem.m
 
 # OCaml
 Examples/test-suite/ocaml/*.ml*
