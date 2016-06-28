@@ -1,6 +1,6 @@
 %module li_boost_shared_ptr_bits
 
-#if defined(SWIGC) || defined(SWIGJAVA) || defined(SWIGCSHARP) || defined(SWIGPYTHON) || defined(SWIGD) || defined(SWIGOCTAVE) || defined(SWIGRUBY) || defined(SWIGLUA)
+#if defined(SWIGC) || defined(SWIGJAVA) || defined(SWIGCSHARP) || defined(SWIGPYTHON) || defined(SWIGD) || defined(SWIGOCTAVE) || defined(SWIGMATLAB) || defined(SWIGRUBY) || defined(SWIGLUA)
 #define SHARED_PTR_WRAPPERS_IMPLEMENTED
 #endif
 
@@ -17,6 +17,10 @@
 
 #if defined(SWIGPYTHON)
 %pythonnondynamic NonDynamic;
+#endif
+
+#if defined(SWIGMATLAB)
+%rename(sum1) sum;
 #endif
 
 %inline %{
