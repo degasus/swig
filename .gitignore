@@ -173,11 +173,10 @@ Examples/lua/embed3/swigluarun.h
 
 # Matlab generated files
 *.mex*
-# module directories
-[+]*/
-# matlab common
-SwigRef.m
-SwigMem.m
+Examples/test-suite/matlab/[+]*/
+Examples/test-suite/matlab/*setup.m
+Examples/test-suite/matlab/SwigRef.m
+Examples/test-suite/matlab/SwigMem.m
 
 # OCaml
 Examples/test-suite/ocaml/*.ml*
