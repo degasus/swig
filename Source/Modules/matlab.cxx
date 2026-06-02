@@ -316,7 +316,7 @@ int MATLAB::top(Node *n) {
   f_begin = NewFile(outfile, "w", SWIG_output_files());
   if (!f_begin) {
     FileErrorDisplay(outfile);
-    SWIG_exit(EXIT_FAILURE);
+    Exit(EXIT_FAILURE);
   }
 
   /* The name of the compiled mex-wrapper is modulenameMEX by default, but this
@@ -345,7 +345,7 @@ int MATLAB::top(Node *n) {
       f_runtime_h = NewFile(outfile_h, "w", SWIG_output_files());
       if (!f_runtime_h) {
 	FileErrorDisplay(outfile_h);
-	SWIG_exit(EXIT_FAILURE);
+	Exit(EXIT_FAILURE);
       }
     } else {
       f_runtime_h = f_runtime;
@@ -1200,11 +1200,11 @@ int MATLAB::globalfunctionHandler(Node *n) {
   String *mfile = NewString("");
   Printf(mfile, "%s/%s.m", pkg_name_fullpath, symname);
   if (f_wrap_m)
-    SWIG_exit(EXIT_FAILURE);
+    Exit(EXIT_FAILURE);
   f_wrap_m = NewFile(mfile, "w", SWIG_output_files());
   if (!f_wrap_m) {
     FileErrorDisplay(mfile);
-    SWIG_exit(EXIT_FAILURE);
+    Exit(EXIT_FAILURE);
   }
   // Add to function switch
   String *wname = Swig_name_wrapper(symname);
@@ -1261,11 +1261,11 @@ int MATLAB::variableWrapper(Node *n) {
   String *mfile = NewString("");
   Printf(mfile, "%s/%s.m", pkg_name_fullpath, iname);
   if (f_wrap_m)
-    SWIG_exit(EXIT_FAILURE);
+    Exit(EXIT_FAILURE);
   f_wrap_m = NewFile(mfile, "w", SWIG_output_files());
   if (!f_wrap_m) {
     FileErrorDisplay(mfile);
-    SWIG_exit(EXIT_FAILURE);
+    Exit(EXIT_FAILURE);
   }
   // Add getter function
   String *getname = Swig_name_get(NSPACE_TODO, iname);
@@ -1398,11 +1398,11 @@ int MATLAB::constantWrapper(Node *n) {
     String *mfile = NewString("");
     Printf(mfile, "%s/%s.m", pkg_name_fullpath, symname);
     if (f_wrap_m)
-      SWIG_exit(EXIT_FAILURE);
+      Exit(EXIT_FAILURE);
     f_wrap_m = NewFile(mfile, "w", SWIG_output_files());
     if (!f_wrap_m) {
       FileErrorDisplay(mfile);
-      SWIG_exit(EXIT_FAILURE);
+      Exit(EXIT_FAILURE);
     }
     // Add getter function
     checkValidSymName(n);
@@ -2022,7 +2022,7 @@ int MATLAB::enumvalueDeclaration(Node *n) {
 int MATLAB::classHandler(Node *n) {
   // Save current class name
   if (class_name)
-    SWIG_exit(EXIT_FAILURE);
+    Exit(EXIT_FAILURE);
   class_name = Getattr(n, "sym:name");
 
   // Wrappers cannot be emitted
@@ -2068,11 +2068,11 @@ int MATLAB::classHandler(Node *n) {
 
   // Create wrapper .m file
   if (f_wrap_m)
-    SWIG_exit(EXIT_FAILURE);
+    Exit(EXIT_FAILURE);
   f_wrap_m = NewFile(mfile, "w", SWIG_output_files());
   if (!f_wrap_m) {
     FileErrorDisplay(mfile);
-    SWIG_exit(EXIT_FAILURE);
+    Exit(EXIT_FAILURE);
   }
 
   // Declare MATLAB class
@@ -2712,11 +2712,11 @@ void MATLAB::createSwigRef() {
   String *mfile = NewString(SWIG_output_directory());
   Append(mfile, "SwigRef.m");
   if (f_wrap_m)
-    SWIG_exit(EXIT_FAILURE);
+    Exit(EXIT_FAILURE);
   f_wrap_m = NewFile(mfile, "w", SWIG_output_files());
   if (!f_wrap_m) {
     FileErrorDisplay(mfile);
-    SWIG_exit(EXIT_FAILURE);
+    Exit(EXIT_FAILURE);
   }
   // Output SwigRef abstract base class
   Printf(f_wrap_m, "classdef SwigRef < handle\n");
@@ -2759,11 +2759,11 @@ void MATLAB::createSwigMem() {
   String *mfile = NewString(SWIG_output_directory());
   Append(mfile, "SwigMem.m");
   if (f_wrap_m)
-    SWIG_exit(EXIT_FAILURE);
+    Exit(EXIT_FAILURE);
   f_wrap_m = NewFile(mfile, "w", SWIG_output_files());
   if (!f_wrap_m) {
     FileErrorDisplay(mfile);
-    SWIG_exit(EXIT_FAILURE);
+    Exit(EXIT_FAILURE);
   }
   // Output SwigMem function
   Printf(f_wrap_m, "function varargout = SwigMem(varargin)\n");
@@ -2796,11 +2796,11 @@ void MATLAB::createSwigGet() {
   String *mfile = NewString(SWIG_output_directory());
   Append(mfile, "SwigGet.m");
   if (f_wrap_m)
-    SWIG_exit(EXIT_FAILURE);
+    Exit(EXIT_FAILURE);
   f_wrap_m = NewFile(mfile, "w", SWIG_output_files());
   if (!f_wrap_m) {
     FileErrorDisplay(mfile);
-    SWIG_exit(EXIT_FAILURE);
+    Exit(EXIT_FAILURE);
   }
   // Output SwigMem function
   Printf(f_wrap_m, "function ptr = SwigGet(self)\n");
@@ -2818,11 +2818,11 @@ void MATLAB::createSwigStorage() {
   String *mfile = NewString(SWIG_output_directory());
   Append(mfile, "SwigStorage.m");
   if (f_wrap_m)
-    SWIG_exit(EXIT_FAILURE);
+    Exit(EXIT_FAILURE);
   f_wrap_m = NewFile(mfile, "w", SWIG_output_files());
   if (!f_wrap_m) {
     FileErrorDisplay(mfile);
-    SWIG_exit(EXIT_FAILURE);
+    Exit(EXIT_FAILURE);
   }
   // Output SwigMem function
   Printf(f_wrap_m, "function varargout = SwigStorage(field, varargin)\n");
