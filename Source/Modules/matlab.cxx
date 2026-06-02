@@ -2864,7 +2864,8 @@ void MATLAB::dispatchFunction(Node *n) {
   String *iname = Getattr(n, "sym:name");
   String *wname = Swig_name_wrapper(iname);
   int maxargs;
-  String *dispatch = Swig_overload_dispatch(n, "return %s(resc,resv,argc,argv);", &maxargs);
+  bool check_emitted = false;
+  String *dispatch = Swig_overload_dispatch(n, "return %s(resc,resv,argc,argv);", &maxargs, &check_emitted);
   String *tmp = NewString("");
 
   Node *sibl = n;
