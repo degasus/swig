@@ -14,14 +14,14 @@
 #include "swigmod.h"
 #include "cparse.h"
 
-static const char *usage = (char *) "\
+static const char *usage = (char *)"\
 Matlab Options (available with -matlab)\n\
      -opprefix <str> - Set global operator functions prefix to <str> [default: 'op_']\n\
      -pkgname <str>  - Set package name prefix to <str> [default: '<module>']\n\
      -mexname <name> - Set mex function name to <name> [default: '<module>MEX']\n\
 \n";
 
-class MATLAB:public Language {
+class MATLAB : public Language {
 public:
   MATLAB();
   virtual void main(int argc, char *argv[]);
@@ -89,7 +89,7 @@ protected:
 
   bool have_constructor;
   bool have_destructor;
-  //String *constructor_name;
+  // String *constructor_name;
   int num_gateway;
   int num_constant;
 
@@ -135,7 +135,7 @@ extern "C" Language *swig_matlab(void) {
 
 // Only implementations from here on
 
-MATLAB::MATLAB():
+MATLAB::MATLAB() :
   f_wrap_m(0),
   f_setup_m(0),
   f_gateway(0),
@@ -166,9 +166,13 @@ MATLAB::MATLAB():
   /* Add code to manage protected constructors and directors */
   director_prot_ctor_code = NewString("");
   Printv(director_prot_ctor_code,
-	 "if ( argc==1 ) { /* subclassed */\n",
-	 "  $director_new \n",
-	 "} else {\n", "   mexErrMsgIdAndTxt(\"SWIG:RuntimeError\",\"accessing abstract class or protected constructor\"); \n", "  SWIG_fail;\n", "}\n", NIL);
+         "if ( argc==1 ) { /* subclassed */\n",
+         "  $director_new \n",
+         "} else {\n",
+         "   mexErrMsgIdAndTxt(\"SWIG:RuntimeError\",\"accessing abstract class or protected constructor\"); \n",
+         "  SWIG_fail;\n",
+         "}\n",
+         NIL);
 
   enable_cplus_runtime_mode();
   allow_overloading();
@@ -183,46 +187,46 @@ void MATLAB::main(int argc, char *argv[]) {
   for (int i = 1; i < argc; i++) {
     if (argv[i]) {
       if (strcmp(argv[i], "-help") == 0) {
-	fputs(usage, stdout);
+        fputs(usage, stdout);
       } else if (strcmp(argv[i], "-opprefix") == 0) {
-	if (argv[i + 1]) {
-	  op_prefix = NewString(argv[i + 1]);
-	  Swig_mark_arg(i);
-	  Swig_mark_arg(i + 1);
-	  i++;
-	} else {
-	  Swig_arg_error();
-	}
+        if (argv[i + 1]) {
+          op_prefix = NewString(argv[i + 1]);
+          Swig_mark_arg(i);
+          Swig_mark_arg(i + 1);
+          i++;
+        } else {
+          Swig_arg_error();
+        }
       } else if (strcmp(argv[i], "-cppcast") == 0) {
-	cppcast = 1;
-	Swig_mark_arg(i);
+        cppcast = 1;
+        Swig_mark_arg(i);
       } else if (strcmp(argv[i], "-nocppcast") == 0) {
-	cppcast = 0;
-	Swig_mark_arg(i);
+        cppcast = 0;
+        Swig_mark_arg(i);
       } else if (strcmp(argv[i], "-noh") == 0) {
-	no_header_file = 1;
-	Swig_mark_arg(i);
+        no_header_file = 1;
+        Swig_mark_arg(i);
       } else if (strcmp(argv[i], "-pkgname") == 0) {
-	if (argv[i + 1]) {
-	  pkg_name = NewString(argv[i + 1]);
-	  Swig_mark_arg(i);
-	  Swig_mark_arg(i + 1);
-	  i++;
-	} else {
-	  Swig_arg_error();
-	}
+        if (argv[i + 1]) {
+          pkg_name = NewString(argv[i + 1]);
+          Swig_mark_arg(i);
+          Swig_mark_arg(i + 1);
+          i++;
+        } else {
+          Swig_arg_error();
+        }
       } else if (strcmp(argv[i], "-mexname") == 0) {
-	if (argv[i + 1]) {
-	  mex_name = NewString(argv[i + 1]);
-	  Swig_mark_arg(i);
-	  Swig_mark_arg(i + 1);
-	  i++;
-	} else {
-	  Swig_arg_error();
-	}
+        if (argv[i + 1]) {
+          mex_name = NewString(argv[i + 1]);
+          Swig_mark_arg(i);
+          Swig_mark_arg(i + 1);
+          i++;
+        } else {
+          Swig_arg_error();
+        }
       } else if (strcmp(argv[i], "-redirectoutput") == 0) {
-	redirectoutput = true;
-	Swig_mark_arg(i);
+        redirectoutput = true;
+        Swig_mark_arg(i);
       }
     }
   }
@@ -234,7 +238,7 @@ void MATLAB::main(int argc, char *argv[]) {
   SWIG_library_directory("matlab");
   Preprocessor_define("SWIGMATLAB 1", 0);
   if (cppcast) {
-    Preprocessor_define((DOH *) "SWIG_CPLUSPLUS_CAST", 0);
+    Preprocessor_define((DOH *)"SWIG_CPLUSPLUS_CAST", 0);
   }
   SWIG_config_file("matlab.swg");
   allow_overloading();
@@ -250,28 +254,28 @@ int MATLAB::top(Node *n) {
     if (mod) {
       Node *options = Getattr(mod, "options");
       if (options) {
-	int dirprot = 0;
-	if (Getattr(options, "dirprot")) {
-	  dirprot = 1;
-	}
-	if (Getattr(options, "nodirprot")) {
-	  dirprot = 0;
-	}
-	if (Getattr(options, "directors")) {
-	  allow_directors();
-	  if (dirprot)
-	    allow_dirprot();
-	}
-	// Set package name via module option if not set via command-line
-	// Otherwise use module name as default (see below)
-	if (!pkg_name && Getattr(options, "package")) {
-	  pkg_name = Getattr(options, "package");
-	}
-	// Set mex name via module option if not set via command-line
-	// Otherwise use module name as default (see below)
-	if (!mex_name && Getattr(options, "mexname")) {
-	  mex_name = Getattr(options, "mexname");
-	}
+        int dirprot = 0;
+        if (Getattr(options, "dirprot")) {
+          dirprot = 1;
+        }
+        if (Getattr(options, "nodirprot")) {
+          dirprot = 0;
+        }
+        if (Getattr(options, "directors")) {
+          allow_directors();
+          if (dirprot)
+            allow_dirprot();
+        }
+        // Set package name via module option if not set via command-line
+        // Otherwise use module name as default (see below)
+        if (!pkg_name && Getattr(options, "package")) {
+          pkg_name = Getattr(options, "package");
+        }
+        // Set mex name via module option if not set via command-line
+        // Otherwise use module name as default (see below)
+        if (!mex_name && Getattr(options, "mexname")) {
+          mex_name = Getattr(options, "mexname");
+        }
       }
     }
   }
@@ -291,7 +295,6 @@ int MATLAB::top(Node *n) {
   String *module = Getattr(n, "name");
   String *outfile = Getattr(n, "outfile");
 
-
   /* Initialize all of the output files */
   String *outfile_h = !no_header_file ? Getattr(n, "outfile_h") : 0;
 
@@ -306,10 +309,10 @@ int MATLAB::top(Node *n) {
   // Create subdirectory
   String *pkg_directory_name = NewString("+");
   Append(pkg_directory_name, pkg_name);
-  (void) Replace(pkg_directory_name, ".", "/+", DOH_REPLACE_ANY);
+  (void)Replace(pkg_directory_name, ".", "/+", DOH_REPLACE_ANY);
   pkg_name_fullpath = NewString("");
   Printf(pkg_name_fullpath, "%s%s", SWIG_output_directory(), pkg_directory_name);
-  Swig_new_subdirectory((String *) SWIG_output_directory(), pkg_directory_name);
+  Swig_new_subdirectory((String *)SWIG_output_directory(), pkg_directory_name);
 
   // Create output (mex) file
   f_begin = NewFile(outfile, "w", SWIG_output_files());
@@ -343,8 +346,8 @@ int MATLAB::top(Node *n) {
     if (!no_header_file) {
       f_runtime_h = NewFile(outfile_h, "w", SWIG_output_files());
       if (!f_runtime_h) {
-	FileErrorDisplay(outfile_h);
-	Exit(EXIT_FAILURE);
+        FileErrorDisplay(outfile_h);
+        Exit(EXIT_FAILURE);
       }
     } else {
       f_runtime_h = f_runtime;
@@ -407,7 +410,6 @@ int MATLAB::top(Node *n) {
     }
   }
 
-
   /* Emit code for children */
   Language::top(n);
 
@@ -451,7 +453,6 @@ int MATLAB::top(Node *n) {
   Dump(f_runtime, f_begin);
   Dump(f_header, f_begin);
 
-
   if (Swig_directors_enabled()) {
     Dump(f_directors_h, f_runtime_h);
     Printf(f_runtime_h, "\n");
@@ -490,8 +491,9 @@ int MATLAB::top(Node *n) {
 
   // The first argument is always the ID
   Printf(f_begin, "  if (argc!=1 || !mxIsDouble(*argv) || mxGetNumberOfElements(*argv)!=1) {\n");
-  Printf(f_begin, "    SWIG_Error(SWIG_RuntimeError, \"This mex file should only be called from "
-	 "inside the .m files generated by SWIG. The input should be the constant ID.\");\n");
+  Printf(f_begin,
+         "    SWIG_Error(SWIG_RuntimeError, \"This mex file should only be called from "
+         "inside the .m files generated by SWIG. The input should be the constant ID.\");\n");
   Printf(f_begin, "    return 1;\n");
   Printf(f_begin, "  }\n");
 
@@ -542,8 +544,9 @@ int MATLAB::top(Node *n) {
 
   // The first argument is always the ID
   Printf(f_begin, "  if (argc!=1 || !mxIsDouble(*argv) || mxGetNumberOfElements(*argv)!=1) {\n");
-  Printf(f_begin, "    SWIG_Error(SWIG_RuntimeError, \"This mex file should only be called from "
-	 "inside the .m files generated by SWIG. The input should be the function ID.\");\n");
+  Printf(f_begin,
+         "    SWIG_Error(SWIG_RuntimeError, \"This mex file should only be called from "
+         "inside the .m files generated by SWIG. The input should be the function ID.\");\n");
   Printf(f_begin, "    return 1;\n");
   Printf(f_begin, "  }\n");
 
@@ -674,7 +677,6 @@ void MATLAB::process_autodoc(Node *n) {
   }
 }
 
-
 /* ------------------------------------------------------------
  * have_matlabprepend()
  *    Check if there is a %matlabprepend directive and it has text
@@ -782,7 +784,7 @@ void MATLAB::make_autodocParmList(Node *n, String *decl_str, String *args_str) {
   Parm *pnext;
   int start_arg_num = is_wrapping_class() ? 1 : 0;
 
-  addMissingParameterNames(plist, start_arg_num); // for $1_name substitutions done in Swig_typemap_attach_parms
+  addMissingParameterNames(plist, start_arg_num);  // for $1_name substitutions done in Swig_typemap_attach_parms
 
   Swig_typemap_attach_parms("in", plist, 0);
   Swig_typemap_attach_parms("doc", plist, 0);
@@ -793,7 +795,7 @@ void MATLAB::make_autodocParmList(Node *n, String *decl_str, String *args_str) {
     if (tm) {
       pnext = Getattr(p, "tmap:in:next");
       if (checkAttribute(p, "tmap:in:numinputs", "0")) {
-	continue;
+        continue;
       }
     } else {
       pnext = nextSibling(p);
@@ -812,7 +814,7 @@ void MATLAB::make_autodocParmList(Node *n, String *decl_str, String *args_str) {
     // Note: the generated name should be consistent with that in kwnames[]
     name = name ? name : Getattr(p, "name");
     name = name ? name : Getattr(p, "lname");
-    name = Swig_name_make(p, 0, name, 0, 0); // rename parameter if a keyword
+    name = Swig_name_make(p, 0, name, 0, 0);  // rename parameter if a keyword
 
     type = type ? type : Getattr(p, "type");
     value = value ? value : Getattr(p, "value");
@@ -833,11 +835,11 @@ void MATLAB::make_autodocParmList(Node *n, String *decl_str, String *args_str) {
     if (value) {
       String *new_value = convertValue(value, Getattr(p, "type"));
       if (new_value) {
-	value = new_value;
+        value = new_value;
       } else {
-	Node *lookup = Swig_symbol_clookup(value, 0);
-	if (lookup)
-	  value = Getattr(lookup, "sym:name");
+        Node *lookup = Swig_symbol_clookup(value, 0);
+        if (lookup)
+          value = Getattr(lookup, "sym:name");
       }
       Printf(decl_str, " = %s", value);
     }
@@ -861,9 +863,9 @@ String *MATLAB::convertValue(String *v, SwigType *t) {
     if (('0' <= fc && fc <= '9') || '\'' == fc || '"' == fc) {
       /* number or string (or maybe NULL pointer) */
       if (SwigType_ispointer(t) && Strcmp(v, "0") == 0)
-	return NewString("None");
+        return NewString("None");
       else
-	return v;
+        return v;
     }
     if (Strcmp(v, "NULL") == 0 || Strcmp(v, "nullptr") == 0)
       return SwigType_ispointer(t) ? NewString("nil") : NewString("0");
@@ -915,16 +917,22 @@ int MATLAB::functionWrapper(Node *n) {
     Append(f->code, "int is_owned;\n");
   }
 
-  Printf(f->code, "if (!SWIG_check_num_args(\"%s\",argc,%i,%i,%i)) " "{\n SWIG_fail;\n }\n", iname, num_arguments, num_required, varargs);
+  Printf(f->code,
+         "if (!SWIG_check_num_args(\"%s\",argc,%i,%i,%i)) "
+         "{\n SWIG_fail;\n }\n",
+         iname,
+         num_arguments,
+         num_required,
+         varargs);
   if (num_arguments == 0 && num_required == 0) {
     Printf(f->code, "(void)argv; // Unused variable\n");
   } else if (constructor && num_arguments == 1 && num_required == 1) {
     if (Cmp(storage, "explicit") == 0) {
       Node *parent = Swig_methodclass(n);
       if (GetFlag(parent, "feature:implicitconv")) {
-	String *desc = NewStringf("SWIGTYPE%s", SwigType_manglestr(Getattr(n, "type")));
-	Printf(f->code, "if (SWIG_CheckImplicit(%s)) SWIG_fail;\n", desc);
-	Delete(desc);
+        String *desc = NewStringf("SWIGTYPE%s", SwigType_manglestr(Getattr(n, "type")));
+        Printf(f->code, "if (SWIG_CheckImplicit(%s)) SWIG_fail;\n", desc);
+        Delete(desc);
       }
     }
   }
@@ -943,8 +951,8 @@ int MATLAB::functionWrapper(Node *n) {
     String *tm = Getattr(p, "tmap:in");
     if (tm) {
       if (!tm || checkAttribute(p, "tmap:in:numinputs", "0")) {
-	p = nextSibling(p);
-	continue;
+        p = nextSibling(p);
+        continue;
       }
 
       sprintf(source, "argv[%d]", j);
@@ -955,26 +963,26 @@ int MATLAB::functionWrapper(Node *n) {
       Replaceall(tm, "$target", Getattr(p, "lname"));
 
       if (Getattr(p, "wrap:disown") || (Getattr(p, "tmap:in:disown"))) {
-	Replaceall(tm, "$disown", "SWIG_POINTER_DISOWN");
+        Replaceall(tm, "$disown", "SWIG_POINTER_DISOWN");
       } else {
-	Replaceall(tm, "$disown", "0");
+        Replaceall(tm, "$disown", "0");
       }
 
       if (Getattr(p, "tmap:in:implicitconv")) {
-	const char *convflag = "0";
-	if (!Getattr(p, "hidden")) {
-	  SwigType *ptype = Getattr(p, "type");
-	  convflag = get_implicitconv_flag(classLookup(ptype));
-	}
-	Replaceall(tm, "$implicitconv", convflag);
-	Setattr(p, "implicitconv", convflag);
+        const char *convflag = "0";
+        if (!Getattr(p, "hidden")) {
+          SwigType *ptype = Getattr(p, "type");
+          convflag = get_implicitconv_flag(classLookup(ptype));
+        }
+        Replaceall(tm, "$implicitconv", convflag);
+        Setattr(p, "implicitconv", convflag);
       }
 
       String *getargs = NewString("");
       if (j >= num_required)
-	Printf(getargs, "if (%d<argc) {\n%s\n}", j, tm);
+        Printf(getargs, "if (%d<argc) {\n%s\n}", j, tm);
       else
-	Printv(getargs, tm, NIL);
+        Printv(getargs, tm, NIL);
       Printv(f->code, getargs, "\n", NIL);
       Delete(getargs);
 
@@ -1010,18 +1018,18 @@ int MATLAB::functionWrapper(Node *n) {
   for (p = l; p;) {
     if ((tm = Getattr(p, "tmap:freearg"))) {
       if (Getattr(p, "tmap:freearg:implicitconv")) {
-	const char *convflag = "0";
-	if (!Getattr(p, "hidden")) {
-	  SwigType *ptype = Getattr(p, "type");
-	  convflag = get_implicitconv_flag(classLookup(ptype));
-	}
-	if (strcmp(convflag, "0") == 0) {
-	  tm = 0;
-	}
+        const char *convflag = "0";
+        if (!Getattr(p, "hidden")) {
+          SwigType *ptype = Getattr(p, "type");
+          convflag = get_implicitconv_flag(classLookup(ptype));
+        }
+        if (strcmp(convflag, "0") == 0) {
+          tm = 0;
+        }
       }
       if (tm && (Len(tm) != 0)) {
-	Replaceall(tm, "$source", Getattr(p, "lname"));
-	Printv(cleanup, tm, "\n", NIL);
+        Replaceall(tm, "$source", Getattr(p, "lname"));
+        Printv(cleanup, tm, "\n", NIL);
       }
       p = Getattr(p, "tmap:freearg:next");
     } else {
@@ -1082,7 +1090,6 @@ int MATLAB::functionWrapper(Node *n) {
     Append(actioncode, "}\n");
   }
 
-
   Wrapper_add_local(f, "_out", "mxArray * _out");
 
   // First output
@@ -1095,7 +1102,7 @@ int MATLAB::functionWrapper(Node *n) {
     if (SwigType_issimple(d)) {
       String *typestr = SwigType_str(d, 0);
       if (Strcmp(typestr, "void") == 0)
-	num_returns--;
+        num_returns--;
       Delete(typestr);
     }
 
@@ -1317,7 +1324,7 @@ int MATLAB::variableWrapper(Node *n) {
       Replaceall(tm, "$target", name);
       Replaceall(tm, "$input", "argv[0]");
       if (Getattr(n, "tmap:varin:implicitconv")) {
-	Replaceall(tm, "$implicitconv", get_implicitconv_flag(n));
+        Replaceall(tm, "$implicitconv", get_implicitconv_flag(n));
       }
       emit_action_code(n, setf->code, tm);
       Delete(tm);
@@ -1470,8 +1477,6 @@ int MATLAB::classDirectorConstructor(Node *n) {
     }
   }
 
-
-
   Delete(sub);
   Delete(classname);
   Delete(supername);
@@ -1499,7 +1504,6 @@ int MATLAB::classDirectorDefaultConstructor(Node *n) {
   Delete(classname);
   return Language::classDirectorDefaultConstructor(n);
 }
-
 
 /* ------------------------------------------------------------
  * classDirectorInit()
@@ -1541,13 +1545,11 @@ int MATLAB::classDirectorEnd(Node *n) {
     Printf(f_directors_h, "    }\n");
     Printf(f_directors_h, "private:\n");
     Printf(f_directors_h, "    mutable std::map<std::string, bool> swig_inner;\n");
-
   }
 
   Printf(f_directors_h, "};\n\n");
   return Language::classDirectorEnd(n);
 }
-
 
 /* ------------------------------------------------------------
  * classDirectorDisown()
@@ -1572,7 +1574,6 @@ int MATLAB::classDirectorMethods(Node *n) {
   director_method_index = 0;
   return Language::classDirectorMethods(n);
 }
-
 
 int MATLAB::classDirectorMethod(Node *n, Node *parent, String *super) {
   int is_void = 0;
@@ -1633,14 +1634,14 @@ int MATLAB::classDirectorMethod(Node *n, Node *parent, String *super) {
       Swig_typemap_attach_parms("throws", throw_parm_list, 0);
     for (p = throw_parm_list; p; p = nextSibling(p)) {
       if (Getattr(p, "tmap:throws")) {
-	if (gencomma++) {
-	  Append(w->def, ", ");
-	  Append(declaration, ", ");
-	}
-	String *str = SwigType_str(Getattr(p, "type"), 0);
-	Append(w->def, str);
-	Append(declaration, str);
-	Delete(str);
+        if (gencomma++) {
+          Append(w->def, ", ");
+          Append(declaration, ", ");
+        }
+        String *str = SwigType_str(Getattr(p, "type"), 0);
+        Append(w->def, str);
+        Append(declaration, str);
+        Delete(str);
       }
     }
 
@@ -1666,13 +1667,15 @@ int MATLAB::classDirectorMethod(Node *n, Node *parent, String *super) {
   if (ignored_method) {
     if (!pure_virtual) {
       if (!is_void)
-	Printf(w->code, "return ");
+        Printf(w->code, "return ");
       String *super_call = Swig_method_call(super, l);
       Printf(w->code, "%s;\n", super_call);
       Delete(super_call);
     } else {
-      Printf(w->code, "Swig::DirectorPureVirtualException::raise(\"Attempted to invoke pure virtual method %s::%s\");\n", SwigType_namestr(c_classname),
-	     SwigType_namestr(name));
+      Printf(w->code,
+             "Swig::DirectorPureVirtualException::raise(\"Attempted to invoke pure virtual method %s::%s\");\n",
+             SwigType_namestr(c_classname),
+             SwigType_namestr(name));
     }
   } else {
     /* attach typemaps to arguments (C/C++ -> MATLAB) */
@@ -1699,8 +1702,8 @@ int MATLAB::classDirectorMethod(Node *n, Node *parent, String *super) {
     int use_parse = 0;
     while (p) {
       if (checkAttribute(p, "tmap:in:numinputs", "0")) {
-	p = Getattr(p, "tmap:in:next");
-	continue;
+        p = Getattr(p, "tmap:in:next");
+        continue;
       }
 
       /* old style?  caused segfaults without the p!=0 check
@@ -1712,106 +1715,114 @@ int MATLAB::classDirectorMethod(Node *n, Node *parent, String *super) {
        */
 
       if (Getattr(p, "tmap:directorargout") != 0)
-	outputs++;
+        outputs++;
 
       String *pname = Getattr(p, "name");
       String *ptype = Getattr(p, "type");
 
       Putc(',', arglist);
       if ((tm = Getattr(p, "tmap:directorin")) != 0) {
-	String *parse = Getattr(p, "tmap:directorin:parse");
-	if (!parse) {
-	  sprintf(source, "obj%d", idx++);
-	  String *input = NewString(source);
-	  Setattr(p, "emit:directorinput", input);
-	  Replaceall(tm, "$input", input);
-	  Delete(input);
-	  Replaceall(tm, "$owner", "0");
-	  /* Wrapper_add_localv(w, source, "SwigVar_mxArray", source, "= 0", NIL); */
-	  Printv(wrap_args, "SwigVar_mxArray ", source, ";\n", NIL);
+        String *parse = Getattr(p, "tmap:directorin:parse");
+        if (!parse) {
+          sprintf(source, "obj%d", idx++);
+          String *input = NewString(source);
+          Setattr(p, "emit:directorinput", input);
+          Replaceall(tm, "$input", input);
+          Delete(input);
+          Replaceall(tm, "$owner", "0");
+          /* Wrapper_add_localv(w, source, "SwigVar_mxArray", source, "= 0", NIL); */
+          Printv(wrap_args, "SwigVar_mxArray ", source, ";\n", NIL);
 
-	  Printv(wrap_args, tm, "\n", NIL);
-	  Printv(arglist, "(mxArray *)", source, NIL);
-	  Putc('O', parse_args);
-	} else {
-	  use_parse = 1;
-	  Append(parse_args, parse);
-	  Setattr(p, "emit:directorinput", pname);
-	  Replaceall(tm, "$input", pname);
-	  Replaceall(tm, "$owner", "0");
-	  if (Len(tm) == 0)
-	    Append(tm, pname);
-	  Append(arglist, tm);
-	}
-	p = Getattr(p, "tmap:directorin:next");
-	continue;
+          Printv(wrap_args, tm, "\n", NIL);
+          Printv(arglist, "(mxArray *)", source, NIL);
+          Putc('O', parse_args);
+        } else {
+          use_parse = 1;
+          Append(parse_args, parse);
+          Setattr(p, "emit:directorinput", pname);
+          Replaceall(tm, "$input", pname);
+          Replaceall(tm, "$owner", "0");
+          if (Len(tm) == 0)
+            Append(tm, pname);
+          Append(arglist, tm);
+        }
+        p = Getattr(p, "tmap:directorin:next");
+        continue;
       } else if (Cmp(ptype, "void")) {
-	/* special handling for pointers to other C++ director classes.
-	 * ideally this would be left to a typemap, but there is currently no
-	 * way to selectively apply the dynamic_cast<> to classes that have
-	 * directors.  in other words, the type "SwigDirector_$1_lname" only exists
-	 * for classes with directors.  we avoid the problem here by checking
-	 * module.wrap::directormap, but it's not clear how to get a typemap to
-	 * do something similar.  perhaps a new default typemap (in addition
-	 * to SWIGTYPE) called DIRECTORTYPE?
-	 */
-	if (SwigType_ispointer(ptype) || SwigType_isreference(ptype)) {
-	  Node *module = Getattr(parent, "module");
-	  Node *target = Swig_directormap(module, ptype);
-	  sprintf(source, "obj%d", idx++);
-	  String *nonconst = 0;
-	  /* strip pointer/reference --- should move to Swig/stype.c */
-	  String *nptype = NewString(Char(ptype) + 2);
-	  /* name as pointer */
-	  String *ppname = Copy(pname);
-	  if (SwigType_isreference(ptype)) {
-	    Insert(ppname, 0, "&");
-	  }
-	  /* if necessary, cast away const since MATLAB doesn't support it! */
-	  if (SwigType_isconst(nptype)) {
-	    nonconst = NewStringf("nc_tmp_%s", pname);
-	    String *nonconst_i = NewStringf("= const_cast< %s >(%s)", SwigType_lstr(ptype, 0), ppname);
-	    Wrapper_add_localv(w, nonconst, SwigType_lstr(ptype, 0), nonconst, nonconst_i, NIL);
-	    Delete(nonconst_i);
-	    Swig_warning(WARN_LANG_DISCARD_CONST, input_file, line_number,
-			 "Target language argument '%s' discards const in director method %s::%s.\n",
-			 SwigType_str(ptype, pname), SwigType_namestr(c_classname), SwigType_namestr(name));
-	  } else {
-	    nonconst = Copy(ppname);
-	  }
-	  Delete(nptype);
-	  Delete(ppname);
-	  String *mangle = SwigType_manglestr(ptype);
-	  if (target) {
-	    String *director = NewStringf("director_%s", mangle);
-	    Wrapper_add_localv(w, director, "Swig::Director *", director, "= 0", NIL);
-	    Wrapper_add_localv(w, source, "SwigVar_mxArray", source, "= 0", NIL);
-	    Printf(wrap_args, "%s = SWIG_DIRECTOR_CAST(%s);\n", director, nonconst);
-	    Printf(wrap_args, "if (!%s) {\n", director);
-	    Printf(wrap_args, "%s = SWIG_InternalNewPointerObj(%s, SWIGTYPE%s, 0);\n", source, nonconst, mangle);
-	    Append(wrap_args, "} else {\n");
-	    Printf(wrap_args, "%s = %s->swig_get_self();\n", source, director);
-	    Printf(wrap_args, "Py_INCREF((mxArray *)%s);\n", source);
-	    Append(wrap_args, "}\n");
-	    Delete(director);
-	    Printv(arglist, source, NIL);
-	  } else {
-	    Wrapper_add_localv(w, source, "SwigVar_mxArray", source, "= 0", NIL);
-	    Printf(wrap_args, "%s = SWIG_InternalNewPointerObj(%s, SWIGTYPE%s, 0);\n", source, nonconst, mangle);
-	    //Printf(wrap_args, "%s = SWIG_NewPointerObj(%s, SWIGTYPE_p_%s, 0);\n",
-	    //       source, nonconst, base);
-	    Printv(arglist, source, NIL);
-	  }
-	  Putc('O', parse_args);
-	  Delete(mangle);
-	  Delete(nonconst);
-	} else {
-	  Swig_warning(WARN_TYPEMAP_DIRECTORIN_UNDEF, input_file, line_number,
-		       "Unable to use type %s as a function argument in director method %s::%s (skipping method).\n", SwigType_str(ptype, 0),
-		       SwigType_namestr(c_classname), SwigType_namestr(name));
-	  status = SWIG_NOWRAP;
-	  break;
-	}
+        /* special handling for pointers to other C++ director classes.
+         * ideally this would be left to a typemap, but there is currently no
+         * way to selectively apply the dynamic_cast<> to classes that have
+         * directors.  in other words, the type "SwigDirector_$1_lname" only exists
+         * for classes with directors.  we avoid the problem here by checking
+         * module.wrap::directormap, but it's not clear how to get a typemap to
+         * do something similar.  perhaps a new default typemap (in addition
+         * to SWIGTYPE) called DIRECTORTYPE?
+         */
+        if (SwigType_ispointer(ptype) || SwigType_isreference(ptype)) {
+          Node *module = Getattr(parent, "module");
+          Node *target = Swig_directormap(module, ptype);
+          sprintf(source, "obj%d", idx++);
+          String *nonconst = 0;
+          /* strip pointer/reference --- should move to Swig/stype.c */
+          String *nptype = NewString(Char(ptype) + 2);
+          /* name as pointer */
+          String *ppname = Copy(pname);
+          if (SwigType_isreference(ptype)) {
+            Insert(ppname, 0, "&");
+          }
+          /* if necessary, cast away const since MATLAB doesn't support it! */
+          if (SwigType_isconst(nptype)) {
+            nonconst = NewStringf("nc_tmp_%s", pname);
+            String *nonconst_i = NewStringf("= const_cast< %s >(%s)", SwigType_lstr(ptype, 0), ppname);
+            Wrapper_add_localv(w, nonconst, SwigType_lstr(ptype, 0), nonconst, nonconst_i, NIL);
+            Delete(nonconst_i);
+            Swig_warning(WARN_LANG_DISCARD_CONST,
+                         input_file,
+                         line_number,
+                         "Target language argument '%s' discards const in director method %s::%s.\n",
+                         SwigType_str(ptype, pname),
+                         SwigType_namestr(c_classname),
+                         SwigType_namestr(name));
+          } else {
+            nonconst = Copy(ppname);
+          }
+          Delete(nptype);
+          Delete(ppname);
+          String *mangle = SwigType_manglestr(ptype);
+          if (target) {
+            String *director = NewStringf("director_%s", mangle);
+            Wrapper_add_localv(w, director, "Swig::Director *", director, "= 0", NIL);
+            Wrapper_add_localv(w, source, "SwigVar_mxArray", source, "= 0", NIL);
+            Printf(wrap_args, "%s = SWIG_DIRECTOR_CAST(%s);\n", director, nonconst);
+            Printf(wrap_args, "if (!%s) {\n", director);
+            Printf(wrap_args, "%s = SWIG_InternalNewPointerObj(%s, SWIGTYPE%s, 0);\n", source, nonconst, mangle);
+            Append(wrap_args, "} else {\n");
+            Printf(wrap_args, "%s = %s->swig_get_self();\n", source, director);
+            Printf(wrap_args, "Py_INCREF((mxArray *)%s);\n", source);
+            Append(wrap_args, "}\n");
+            Delete(director);
+            Printv(arglist, source, NIL);
+          } else {
+            Wrapper_add_localv(w, source, "SwigVar_mxArray", source, "= 0", NIL);
+            Printf(wrap_args, "%s = SWIG_InternalNewPointerObj(%s, SWIGTYPE%s, 0);\n", source, nonconst, mangle);
+            // Printf(wrap_args, "%s = SWIG_NewPointerObj(%s, SWIGTYPE_p_%s, 0);\n",
+            //        source, nonconst, base);
+            Printv(arglist, source, NIL);
+          }
+          Putc('O', parse_args);
+          Delete(mangle);
+          Delete(nonconst);
+        } else {
+          Swig_warning(WARN_TYPEMAP_DIRECTORIN_UNDEF,
+                       input_file,
+                       line_number,
+                       "Unable to use type %s as a function argument in director method %s::%s (skipping method).\n",
+                       SwigType_str(ptype, 0),
+                       SwigType_namestr(c_classname),
+                       SwigType_namestr(name));
+          status = SWIG_NOWRAP;
+          break;
+        }
       }
       p = nextSibling(p);
     }
@@ -1824,30 +1835,29 @@ int MATLAB::classDirectorMethod(Node *n, Node *parent, String *super) {
       Printf(w->code, "swig_set_inner(\"%s\", true);\n", name);
     }
 
-
     Append(w->code, "if (!swig_get_self()) {\n");
     Printf(w->code, "  Swig::DirectorException::raise(\"'self' uninitialized, maybe you forgot to call %s.__init__.\");\n", classname);
     Append(w->code, "}\n");
     if (Len(parse_args) > 0) {
       if (use_parse) {
       } else {
-	Printf(w->code, "mxArray* dispatch_in[%d] = {swig_get_self()%s};\n", Len(parse_args) + 1, arglist);
-	if (outputs) {
-	  Printf(w->code, "mxArray* dispatch_out[%d];\n", outputs);
-	  Printf(w->code, "mxArray* error = SWIG_Matlab_CallInterpEx(%d, dispatch_out, %d, dispatch_in, \"%s\");\n", outputs, Len(parse_args) + 1, symname);
-	  Printf(w->code, "mxArray* %s = dispatch_out[0];\n", Swig_cresult_name());
-	} else {
-	  Printf(w->code, "mxArray* error = SWIG_Matlab_CallInterpEx(0, 0, %d, dispatch_in, \"%s\");\n", Len(parse_args) + 1, symname);
-	}
+        Printf(w->code, "mxArray* dispatch_in[%d] = {swig_get_self()%s};\n", Len(parse_args) + 1, arglist);
+        if (outputs) {
+          Printf(w->code, "mxArray* dispatch_out[%d];\n", outputs);
+          Printf(w->code, "mxArray* error = SWIG_Matlab_CallInterpEx(%d, dispatch_out, %d, dispatch_in, \"%s\");\n", outputs, Len(parse_args) + 1, symname);
+          Printf(w->code, "mxArray* %s = dispatch_out[0];\n", Swig_cresult_name());
+        } else {
+          Printf(w->code, "mxArray* error = SWIG_Matlab_CallInterpEx(0, 0, %d, dispatch_in, \"%s\");\n", Len(parse_args) + 1, symname);
+        }
       }
     } else {
       Printf(w->code, "mxArray* dispatch_in[1] = {swig_get_self()};\n");
       if (outputs) {
-	Printf(w->code, "mxArray* dispatch_out[%d];\n", outputs);
-	Printf(w->code, "mxArray* error = SWIG_Matlab_CallInterpEx(%d, dispatch_out, 1, dispatch_in, \"%s\");\n", outputs, symname);
-	Printf(w->code, "mxArray* %s = dispatch_out[0];\n", Swig_cresult_name());
+        Printf(w->code, "mxArray* dispatch_out[%d];\n", outputs);
+        Printf(w->code, "mxArray* error = SWIG_Matlab_CallInterpEx(%d, dispatch_out, 1, dispatch_in, \"%s\");\n", outputs, symname);
+        Printf(w->code, "mxArray* %s = dispatch_out[0];\n", Swig_cresult_name());
       } else {
-	Printf(w->code, "mxArray* error = SWIG_Matlab_CallInterpEx(0, 0, 1, dispatch_in, \"%s\");\n", symname);
+        Printf(w->code, "mxArray* error = SWIG_Matlab_CallInterpEx(0, 0, 1, dispatch_in, \"%s\");\n", symname);
       }
     }
     // todo: destroy
@@ -1861,7 +1871,7 @@ int MATLAB::classDirectorMethod(Node *n, Node *parent, String *super) {
     if (!tm) {
       tm = Getattr(n, "feature:director:except");
       if (tm)
-	tm = Copy(tm);
+        tm = Copy(tm);
     }
     Printf(w->code, "if (error != 0) {\n", Swig_cresult_name());
     Printf(w->code, "mexCallMATLAB(0, (mxArray **)NULL,1, &error, \"throw\");");
@@ -1902,50 +1912,54 @@ int MATLAB::classDirectorMethod(Node *n, Node *parent, String *super) {
     if (!is_void) {
       tm = Swig_typemap_lookup("directorout", n, Swig_cresult_name(), w);
       if (tm != 0) {
-	if (outputs > 1) {
-	  Printf(w->code, "output = PyTuple_GetItem(%s, %d);\n", Swig_cresult_name(), idx++);
-	  Replaceall(tm, "$input", "output");
-	} else {
-	  Replaceall(tm, "$input", Swig_cresult_name());
-	}
-	char temp[24];
-	sprintf(temp, "%d", idx);
-	Replaceall(tm, "$argnum", temp);
+        if (outputs > 1) {
+          Printf(w->code, "output = PyTuple_GetItem(%s, %d);\n", Swig_cresult_name(), idx++);
+          Replaceall(tm, "$input", "output");
+        } else {
+          Replaceall(tm, "$input", Swig_cresult_name());
+        }
+        char temp[24];
+        sprintf(temp, "%d", idx);
+        Replaceall(tm, "$argnum", temp);
 
-	/* TODO check this */
-	if (Getattr(n, "wrap:disown")) {
-	  Replaceall(tm, "$disown", "SWIG_POINTER_DISOWN");
-	} else {
-	  Replaceall(tm, "$disown", "0");
-	}
-	if (Getattr(n, "tmap:directorout:implicitconv")) {
-	  Replaceall(tm, "$implicitconv", get_implicitconv_flag(n));
-	}
-	Replaceall(tm, "$result", "c_result");
-	Printv(w->code, tm, "\n", NIL);
-	Delete(tm);
+        /* TODO check this */
+        if (Getattr(n, "wrap:disown")) {
+          Replaceall(tm, "$disown", "SWIG_POINTER_DISOWN");
+        } else {
+          Replaceall(tm, "$disown", "0");
+        }
+        if (Getattr(n, "tmap:directorout:implicitconv")) {
+          Replaceall(tm, "$implicitconv", get_implicitconv_flag(n));
+        }
+        Replaceall(tm, "$result", "c_result");
+        Printv(w->code, tm, "\n", NIL);
+        Delete(tm);
       } else {
-	Swig_warning(WARN_TYPEMAP_DIRECTOROUT_UNDEF, input_file, line_number,
-		     "Unable to use return type %s in director method %s::%s (skipping method).\n", SwigType_str(returntype, 0), SwigType_namestr(c_classname),
-		     SwigType_namestr(name));
-	status = SWIG_ERROR;
+        Swig_warning(WARN_TYPEMAP_DIRECTOROUT_UNDEF,
+                     input_file,
+                     line_number,
+                     "Unable to use return type %s in director method %s::%s (skipping method).\n",
+                     SwigType_str(returntype, 0),
+                     SwigType_namestr(c_classname),
+                     SwigType_namestr(name));
+        status = SWIG_ERROR;
       }
     }
 
     /* marshal outputs */
     for (p = l; p;) {
       if ((tm = Getattr(p, "tmap:directorargout")) != 0) {
-	if (outputs > 1) {
-	  Printf(w->code, "output = PyTuple_GetItem(%s, %d);\n", Swig_cresult_name(), idx++);
-	  Replaceall(tm, "$result", "output");
-	} else {
-	  Replaceall(tm, "$result", Swig_cresult_name());
-	}
-	Replaceall(tm, "$input", Getattr(p, "emit:directorinput"));
-	Printv(w->code, tm, "\n", NIL);
-	p = Getattr(p, "tmap:directorargout:next");
+        if (outputs > 1) {
+          Printf(w->code, "output = PyTuple_GetItem(%s, %d);\n", Swig_cresult_name(), idx++);
+          Replaceall(tm, "$result", "output");
+        } else {
+          Replaceall(tm, "$result", Swig_cresult_name());
+        }
+        Replaceall(tm, "$input", Getattr(p, "emit:directorinput"));
+        Printv(w->code, tm, "\n", NIL);
+        p = Getattr(p, "tmap:directorargout:next");
       } else {
-	p = nextSibling(p);
+        p = nextSibling(p);
       }
     }
 
@@ -1959,9 +1973,9 @@ int MATLAB::classDirectorMethod(Node *n, Node *parent, String *super) {
     if (!(ignored_method && !pure_virtual)) {
       String *rettype = SwigType_str(returntype, 0);
       if (!SwigType_isreference(returntype)) {
-	Printf(w->code, "return (%s) c_result;\n", rettype);
+        Printf(w->code, "return (%s) c_result;\n", rettype);
       } else {
-	Printf(w->code, "return (%s) *c_result;\n", rettype);
+        Printf(w->code, "return (%s) *c_result;\n", rettype);
       }
       Delete(rettype);
     }
@@ -2004,7 +2018,6 @@ int MATLAB::classDirectorMethod(Node *n, Node *parent, String *super) {
 /* ----------------------------------------------------------------------------
  * END of C++ Director Class modifications
  * ------------------------------------------------------------------------- */
-
 
 int MATLAB::nativeWrapper(Node *n) {
   return Language::nativeWrapper(n);
@@ -2102,12 +2115,12 @@ int MATLAB::classHandler(Node *n) {
       Node *bpkgNode = Getattr(b.item, "module");
       String *bpkg = Getattr(bpkgNode, "name");
       if (!bname || !bpkg || GetFlag(b.item, "feature:ignore"))
-	continue;
+        continue;
       base_count++;
 
       // Separate multiple base classes with &
       if (base_count > 1)
-	Printf(f_wrap_m, " & ");
+        Printf(f_wrap_m, " & ");
 
       // Add to list of bases
       Printf(f_wrap_m, "%s.%s", bpkg, bname);
@@ -2139,9 +2152,9 @@ int MATLAB::classHandler(Node *n) {
   Printf(f_wrap_m, "  methods\n");
 
   // swig_this (not needed if defined in base class)
-  if (base_count != 1) { // If >1 bases, need to define to avoid ambiguity
+  if (base_count != 1) {  // If >1 bases, need to define to avoid ambiguity
     Printf(f_wrap_m, "    function this = swig_this(self)\n");
-    Printf(f_wrap_m, "      this = %s(3, self);\n", mex_name); // swigThis has index 3
+    Printf(f_wrap_m, "      this = %s(3, self);\n", mex_name);  // swigThis has index 3
     Printf(f_wrap_m, "    end\n");
   }
 
@@ -2171,7 +2184,7 @@ int MATLAB::classHandler(Node *n) {
   base_init = 0;
   Delete(f_wrap_m);
   f_wrap_m = 0;
-  //note: don't Delete class_name as it's not a new object
+  // note: don't Delete class_name as it's not a new object
   class_name = 0;
   Delete(mfile);
   Delete(get_field);
@@ -2247,7 +2260,7 @@ void MATLAB::initGateway() {
   // The first argument is always the ID
   Printf(f_gateway, "  if (--argc < 0 || !mxIsDouble(*argv) || mxGetNumberOfElements(*argv)!=1)\n");
   Printf(f_gateway,
-	 "    mexErrMsgTxt(\"This mex file should only be called from inside the .m files generated by SWIG. First input should be the function ID .\");\n");
+         "    mexErrMsgTxt(\"This mex file should only be called from inside the .m files generated by SWIG. First input should be the function ID .\");\n");
   Printf(f_gateway, "  int fcn_id = (int)mxGetScalar(*argv++);\n");
 
   // Redirect std::cout and std::cerr to SWIG_Matlab_cout
@@ -2320,7 +2333,8 @@ void MATLAB::initConstant() {
   // The first argument is always the ID
   Printf(f_constants, "  if (--argc < 0 || !mxIsDouble(*argv) || mxGetNumberOfElements(*argv)!=1) {\n");
   Printf(f_constants,
-	 "    SWIG_Error(SWIG_RuntimeError, \"This function should only be called from inside the .m files generated by SWIG. First input should be the constant ID .\");\n");
+         "    SWIG_Error(SWIG_RuntimeError, \"This function should only be called from inside the .m files generated by SWIG. First input should be the "
+         "constant ID .\");\n");
   Printf(f_constants, "    return 1;\n");
   Printf(f_constants, "  }\n");
   Printf(f_constants, "  int con_id = (int)mxGetScalar(*argv++);\n");
@@ -2496,7 +2510,6 @@ int MATLAB::constructorHandler(Node *n) {
     Setattr(n, "hidden", "1");
     Delete(self);
   }
-
 
   return Language::constructorHandler(n);
 }
@@ -2694,7 +2707,6 @@ void MATLAB::nameUnnamedParams(ParmList *parms, bool all) {
       String *parname = NewStringf("swig_par_name_%d", i);
       Setattr(p, "name", parname);
     }
-
   }
 }
 
@@ -2870,7 +2882,7 @@ void MATLAB::dispatchFunction(Node *n) {
 
   Node *sibl = n;
   while (Getattr(sibl, "sym:previousSibling"))
-    sibl = Getattr(sibl, "sym:previousSibling"); // go all the way up
+    sibl = Getattr(sibl, "sym:previousSibling");  // go all the way up
   String *protoTypes = NewString("");
   do {
     String *fulldecl = Swig_name_decl(sibl);
@@ -2895,7 +2907,7 @@ void MATLAB::dispatchFunction(Node *n) {
 // this function is used on autodoc strings
 // it currently just appends "    %" after every explicit newline
 String *MATLAB::matlab_escape(String *_s) {
-  const char *s = (const char *) Data(_s);
+  const char *s = (const char *)Data(_s);
   while (*s && (*s == '\t' || *s == '\r' || *s == '\n' || *s == ' '))
     ++s;
   String *r = NewString("");
@@ -2943,9 +2955,9 @@ int MATLAB::getRangeNumReturns(Node *n, int &max_num_returns, int &min_num_retur
       max_num_returns = min_num_returns = num_returns;
     } else {
       if (num_returns < min_num_returns)
-	min_num_returns = num_returns;
+        min_num_returns = num_returns;
       if (num_returns > max_num_returns)
-	max_num_returns = num_returns;
+        max_num_returns = num_returns;
     }
     if (!overloaded)
       break;
@@ -2958,8 +2970,13 @@ void MATLAB::checkValidSymName(Node *node) {
   String *symname = Getattr(node, "sym:name");
   String *kind = Getattr(node, "kind");
   if (symname && !Strncmp(symname, "_", 1)) {
-    Printf(stderr, "Warning: invalid MATLAB symbol '%s' (%s)\n"
-	   "  Symbols may not start with '_'.  Maybe try something like this: %%rename(u%s) %s;\n", symname, kind, symname, symname);
+    Printf(stderr,
+           "Warning: invalid MATLAB symbol '%s' (%s)\n"
+           "  Symbols may not start with '_'.  Maybe try something like this: %%rename(u%s) %s;\n",
+           symname,
+           kind,
+           symname,
+           symname);
   }
 }
 
