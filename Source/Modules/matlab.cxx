@@ -173,7 +173,7 @@ MATLAB::MATLAB():
   enable_cplus_runtime_mode();
   allow_overloading();
   director_multiple_inheritance = 1;
-  director_language = 1;
+  directorLanguage();
 }
 
 void MATLAB::main(int argc, char *argv[]) {
@@ -337,7 +337,7 @@ int MATLAB::top(Node *n) {
   f_directors_h = NewString("");
   f_directors = NewString("");
 
-  if (directorsEnabled()) {
+  if (Swig_directors_enabled()) {
     // Create SwigStorage helper function
     createSwigStorage();
 
@@ -375,7 +375,7 @@ int MATLAB::top(Node *n) {
   Printf(f_runtime, "#define SWIG_op_prefix        \"%s\"\n", op_prefix);
   Printf(f_runtime, "#define SWIG_pkg_name        \"%s\"\n", pkg_name);
   Printf(f_runtime, "#define SwigVar_mxArray mxArray*\n");
-  if (directorsEnabled()) {
+  if (Swig_directors_enabled()) {
     Printf(f_runtime, "#define SWIG_DIRECTORS\n");
   }
 
@@ -387,7 +387,7 @@ int MATLAB::top(Node *n) {
   // Mex-file gateway
   initGateway();
 
-  if (directorsEnabled()) {
+  if (Swig_directors_enabled()) {
     Swig_banner(f_directors_h);
     Printf(f_directors_h, "\n");
     Printf(f_directors_h, "#ifndef SWIG_%s_WRAP_H_\n", module);
@@ -436,7 +436,7 @@ int MATLAB::top(Node *n) {
   /* Load this module */
   Printf(f_init, "SWIG_InitializeModule(0);\n\n");
 
-  if (directorsEnabled()) {
+  if (Swig_directors_enabled()) {
     Swig_insert_file("director.swg", f_runtime);
   }
 
@@ -453,7 +453,7 @@ int MATLAB::top(Node *n) {
   Dump(f_header, f_begin);
 
 
-  if (directorsEnabled()) {
+  if (Swig_directors_enabled()) {
     Dump(f_directors_h, f_runtime_h);
     Printf(f_runtime_h, "\n");
     Printf(f_runtime_h, "#endif\n");
