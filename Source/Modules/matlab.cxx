@@ -237,7 +237,6 @@ void MATLAB::main(int argc, char *argv[]) {
     Preprocessor_define((DOH *) "SWIG_CPLUSPLUS_CAST", 0);
   }
   SWIG_config_file("matlab.swg");
-  SWIG_typemap_lang("matlab");
   allow_overloading();
 
   // Matlab API is C++, so output must be C++ compatibile even when wrapping C code
