@@ -2026,7 +2026,7 @@ int MATLAB::classHandler(Node *n) {
 
   // Wrappers cannot be emitted
   static Hash *emitted = NewHash();
-  String *mangled_classname = Swig_name_mangle(Getattr(n, "name"));
+  String *mangled_classname = Swig_name_mangle_string(Getattr(n, "name"));
   if (Getattr(emitted, mangled_classname)) {
     Delete(mangled_classname);
     class_name = 0;
